@@ -51,13 +51,9 @@ public class Utilities {
     }
     
     public enum Tier {
-        CHILDREN_OF_EMPLOYEES_1(1, "Children of Employees and Founders"),
-        SIBLINGS_IN_DISTRICT_2(2, "Applicants that reside in Vallivue School District with siblings currently enrolled in TJCS"),
-        SIBLINGS_IN_NEARBY_COUNTIES_3(3, "Applicants that reside in Canyon and Owyhee County with siblings currently enrolled in TJCS"),
-        SIBLINGS_ALL_OTHER_4(4, "All other applicants with siblings currently enrolled in TJCS"),
-        DISTRICT_RESIDENTS_5(5, "Applicants that reside in Vallivue District."),
-        NEARBY_COUNTY_RESIDENTS_6(6, "Applicants that reside in Canyon or Owyhee County"),
-        ALL_OTHER_7(7, "All other applicants"),
+        CHILDREN_OF_EMPLOYEES(1, "Children of Employees and Founders"),
+        SIBLINGS_IN_TJCS(2, "Applicants with siblings currently enrolled in TJCS"),
+        ALL_OTHER(3, "All other applicants"),
         UNKNOWN(-1, "Tier is not known"),
         ;
         private final int number;
@@ -455,9 +451,6 @@ public class Utilities {
     
     public static boolean isDevelopment() {
         Path currentPath = Paths.get(System.getProperty("user.dir"));
-        if (currentPath.resolve("target").resolve("test-classes").toFile().exists()) {
-            return true;
-        }
-        return false;
+        return currentPath.resolve("target").resolve("classes").toFile().exists();
     }
 }

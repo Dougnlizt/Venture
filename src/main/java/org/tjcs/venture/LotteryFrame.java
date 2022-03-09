@@ -906,7 +906,9 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
     }//GEN-LAST:event_jButtonBrowseForMasterFileActionPerformed
 
     private void jButtonImportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonImportActionPerformed
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         loadSpreadsheet();
+        setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
     }//GEN-LAST:event_jButtonImportActionPerformed
 
     private void jLabelSelectAllGradesMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabelSelectAllGradesMouseEntered
@@ -997,7 +999,7 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
         aboutDialog.setDeveloper("Doug Thompson");
         aboutDialog.setVersion(PROGRAM_VERSION);
         aboutDialog.setLastUpdated(PROGRAM_VERSION_DATE);
-        aboutDialog.setTJCS_Contact("Cathy Winwood");
+        aboutDialog.setTJCS_Contact("DeeDee Hoffer");
         aboutDialog.setWebsite("Program Site", "https://github.com/Dougnlizt/Venture");
         aboutDialog.setLocationRelativeTo(this);
         aboutDialog.setVisible(true);
@@ -1131,8 +1133,8 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
     private final String appName = "TJCS_Venture";
     private final String toolSettingsFileName = "ventureSettings.txt";
     private final static String PROGRAM_NAME = "TJCS Lottery";
-    private final static String PROGRAM_VERSION = "1.3.0";
-    private final static String PROGRAM_VERSION_DATE = "3/11/2019";
+    private final static String PROGRAM_VERSION = "2.0.0";
+    private final static String PROGRAM_VERSION_DATE = "3/7/2022";
     private final static String SOURCE_LOCATION_DESC = "Source Location";
     private final static String COLUMN_ASSIGNMENT = "Column Assignment";
     private final static String DESTINATION_LOCATION_DESC = "Destination Location";
@@ -1141,6 +1143,7 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
     private final static String SPREADSHEET_COLUMNS = "Spreadsheet Columns";
     private final static String SPREADSHEET_EXPORT_COLUMNS = "Spreadsheet Export Columns";
     private final static String SPREADSHEET_OPEN_ON_EXPORT = "Open Spreadsheet After Export";
+    private final static String MASTER_LIST_SHEET = "Master List";
     private List<DB_RecordCell> dbRecordCellList;
     private List<Lottery> lotteryList;
     private Map<Grade, Lottery> gradeLotteryMap = new HashMap<>();
@@ -1371,11 +1374,13 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
         try (FileInputStream fis = new FileInputStream(filename)) {
             XSSFWorkbook wb = new XSSFWorkbook(fis);
             //HSSFWorkbook wb = masterFile.readFile(masterFile);
+            boolean foundMasterSheet = false;
             for (int k = 0; k < wb.getNumberOfSheets(); k++) {
                 XSSFSheet sheet = wb.getSheetAt(k);
-                if (!sheet.getSheetName().equals("Master List")) {
+                if (!sheet.getSheetName().equalsIgnoreCase(MASTER_LIST_SHEET)) {
                     continue;
                 }
+                foundMasterSheet = true;
                 int rows = sheet.getPhysicalNumberOfRows();
                 //System.out.println("Sheet " + k + " \"" + wb.getSheetName(k) + "\" has " + rows
                 //                + " row(s).");
@@ -1521,7 +1526,11 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
                         }
                     }
                 }
-                break;
+                break; //End of handling master list sheet
+            }
+            if (!foundMasterSheet) {
+                //Need to alert the user that a sheet called "Master List" must exist in the spreadsheet
+                throw new Exception("Could not find a sheet named '" + MASTER_LIST_SHEET + "'");
             }
             updateCheckboxBackgrounds();
             rePopulateProspectiveStudents();
@@ -2058,29 +2067,20 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
                         progress = (double) studentCounter / (double) numStudents;
                         prospectiveStudent.setLotteryDrawNumber(lotteryDrawCounter++);
                         if (numSeats > 0) {
+                            //Seat is available!  Assign to prospective student, then
+                            //  check to see if there are any siblings in younger grades
+                            //  that need their tier updated to a new tier.
                             Tier studentTier = prospectiveStudent.getTier();
                             Tier newTier;
                             switch (studentTier) {
-                                case CHILDREN_OF_EMPLOYEES_1:
-                                    newTier = Tier.CHILDREN_OF_EMPLOYEES_1;
+                                case CHILDREN_OF_EMPLOYEES:
+                                    newTier = Tier.CHILDREN_OF_EMPLOYEES;
                                     break;
-                                case SIBLINGS_IN_DISTRICT_2:
-                                    newTier = Tier.SIBLINGS_IN_DISTRICT_2;
+                                case SIBLINGS_IN_TJCS:
+                                    newTier = Tier.SIBLINGS_IN_TJCS;
                                     break;
-                                case SIBLINGS_IN_NEARBY_COUNTIES_3:
-                                    newTier = Tier.SIBLINGS_IN_NEARBY_COUNTIES_3;
-                                    break;
-                                case SIBLINGS_ALL_OTHER_4:
-                                    newTier = Tier.SIBLINGS_ALL_OTHER_4;
-                                    break;
-                                case DISTRICT_RESIDENTS_5:
-                                    newTier = Tier.SIBLINGS_IN_DISTRICT_2;
-                                    break;
-                                case NEARBY_COUNTY_RESIDENTS_6:
-                                    newTier = Tier.SIBLINGS_IN_NEARBY_COUNTIES_3;
-                                    break;
-                                case ALL_OTHER_7:
-                                    newTier = Tier.SIBLINGS_ALL_OTHER_4;
+                                case ALL_OTHER:
+                                    newTier = Tier.SIBLINGS_IN_TJCS;
                                     break;
                                 default:
                                     newTier = Tier.UNKNOWN;
