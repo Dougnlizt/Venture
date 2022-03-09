@@ -1,5 +1,5 @@
 # Venture
-Lottery tool for TJCS
+Lottery tool for Thomas Jefferson Charter School (TJCS)
 
 Near the end of 2017, Thomas Jefferson Charter School began looking for an alternative to their current lottery tool used for randomly selecting students from the list of those on the wait list to get into TJCS.  The primary drive is the concern for compatibility of the tool with newer OS's and technology being used at the school.
 
