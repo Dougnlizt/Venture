@@ -999,7 +999,7 @@ public class LotteryFrame extends javax.swing.JFrame implements ActionListener {
         aboutDialog.setDeveloper("Doug Thompson");
         aboutDialog.setVersion(PROGRAM_VERSION);
         aboutDialog.setLastUpdated(PROGRAM_VERSION_DATE);
-        aboutDialog.setTJCS_Contact("DeeDee Hoffer");
+        aboutDialog.setTJCS_Contact("Shanna Jadlowski");
         aboutDialog.setWebsite("Program Site", "https://github.com/Dougnlizt/Venture");
         aboutDialog.setLocationRelativeTo(this);
         aboutDialog.setVisible(true);
