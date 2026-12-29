@@ -39,7 +39,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#MyJreSource}\*"; DestDir: "{app}\java\{#MyJreDirName}\"; Flags: 64bit allowunsafefiles ignoreversion recursesubdirs createallsubdirs
 ; Built by `mvn package` (change to "Venture.jar" if copying the JAR into binary\3.0.0\ first)
-Source: "..\..\target\Venture.jar"; DestDir: "{app}"; Flags: 64bit allowunsafefiles confirmoverwrite ignoreversion promptifolder replacesameversion
+Source: "..\..\target\Venture.jar"; DestDir: "{app}"; Flags: 64bit allowunsafefiles confirmoverwrite ignoreversion
 ;Icon(s)
 Source: "..\..\src\main\resources\images\letter-l-48.ico"; DestDir: "{app}"; Flags: ignoreversion
 ;Change History
