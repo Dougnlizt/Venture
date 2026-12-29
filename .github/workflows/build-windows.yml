@@ -94,3 +94,10 @@ jobs:
           name: TJCS_LotteryInstallx64-windows
           path: binary/3.0.0/TJCS_LotteryInstallx64.exe
           if-no-files-found: error
+
+      - name: Upload Venture JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Venture-jar
+          path: target/Venture.jar
+          if-no-files-found: error
