@@ -7,7 +7,9 @@ package org.tjcs.venture;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.io.File;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -452,5 +454,26 @@ public class Utilities {
     public static boolean isDevelopment() {
         Path currentPath = Paths.get(System.getProperty("user.dir"));
         return currentPath.resolve("target").resolve("classes").toFile().exists();
+    }
+
+    public static void openHtmlDocument(Component parent, String fileName, String documentTitle) {
+        Path path = FileSystems.getDefault().getPath("").toAbsolutePath();
+        if (isDevelopment()) {
+            path = FileSystems.getDefault().getPath("src", "main", "java", fileName).toAbsolutePath();
+        } else if (path.resolve(fileName).toFile().exists()) {
+            path = path.resolve(fileName).toAbsolutePath();
+        } else if (path.getNameCount() > 3) {
+            //The tool, by default, is launched from the java bin directory, which is 3 dirs deep from the root.
+            path = path.getParent().getParent().getParent().resolve(fileName).toAbsolutePath();
+        } else {
+            path = path.resolve(fileName).toAbsolutePath();
+        }
+        try {
+            Desktop desktop = Desktop.getDesktop();
+            desktop.browse(path.toUri());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(parent, "Unable to open the " + documentTitle.toLowerCase() + ": " + e.getMessage(),
+                    "Cannot Open " + documentTitle, JOptionPane.WARNING_MESSAGE);
+        }
     }
 }

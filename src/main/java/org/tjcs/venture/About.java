@@ -8,8 +8,6 @@ package org.tjcs.venture;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.net.URI;
-import java.nio.file.FileSystems;
-import java.nio.file.Path;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 
@@ -186,21 +184,7 @@ public class About extends javax.swing.JDialog {
     }//GEN-LAST:event_jLabelWebSiteMouseExited
 
     private void jLabelVersionMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabelVersionMouseClicked
-        Path path = FileSystems.getDefault().getPath("").toAbsolutePath();
-        if (path.getNameCount() > 3) {
-            //The tool, by default, is launched from the java bin directory, which is 3 dirs deep from the root.
-            path = path.getParent().getParent().getParent().resolve("ChangeHistory.html").toAbsolutePath();
-        }
-        try {
-            Desktop desktop = java.awt.Desktop.getDesktop();           
-            if (Utilities.isDevelopment()) {
-                path = FileSystems.getDefault().getPath("src", "main", "java", "ChangeHistory.html").toAbsolutePath();
-            }
-            desktop.browse(path.toUri());
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Unable to open the change history: " + e.getMessage(),
-                    "Cannot Open Change History", JOptionPane.WARNING_MESSAGE);
-        }
+        Utilities.openHtmlDocument(this, "ChangeHistory.html", "Change History");
     }//GEN-LAST:event_jLabelVersionMouseClicked
 
     private void jLabelVersionMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabelVersionMouseEntered

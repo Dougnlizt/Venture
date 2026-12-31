@@ -4,17 +4,32 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
+      - master
       - upgrade-to-latest-jdk
     tags:
-      - "v*"
+      - "[0-9]*.*.*"
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Read version from pom.xml
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content -Path "pom.xml"
+          $version = $pom.project.version
+          if (-not $version) {
+            throw "Could not read <version> from pom.xml."
+          }
+          Write-Host "Detected project version: $version"
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Set up Azul Zulu JDK 21
         uses: actions/setup-java@v4
@@ -83,16 +98,27 @@ jobs:
       - name: Compile Inno Setup installer
         shell: pwsh
         run: |
-          & $env:ISCC_PATH "/DMyJreSource=$env:JRE_DIR" "binary\3.0.0\x64InstallScript_3_0_0.iss"
-          if (-not (Test-Path "binary\3.0.0\TJCS_LotteryInstallx64.exe")) {
-            throw "Expected installer binary\3.0.0\TJCS_LotteryInstallx64.exe was not created."
+          $versionDir = Join-Path "binary" $env:APP_VERSION
+          $issFile = Get-ChildItem -Path $versionDir -Filter "*.iss" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $issFile) {
+            throw "Could not find an Inno Setup (.iss) script in $versionDir."
           }
+
+          Write-Host "Compiling installer script: $($issFile.FullName)"
+          & $env:ISCC_PATH "/DMyJreSource=$env:JRE_DIR" $issFile.FullName
+
+          $installerPath = Join-Path $versionDir "TJCS_LotteryInstallx64.exe"
+          if (-not (Test-Path $installerPath)) {
+            throw "Expected installer $installerPath was not created."
+          }
+
+          "INSTALLER_PATH=$installerPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: TJCS_LotteryInstallx64-windows
-          path: binary/3.0.0/TJCS_LotteryInstallx64.exe
+          path: ${{ env.INSTALLER_PATH }}
           if-no-files-found: error
 
       - name: Upload Venture JAR artifact
@@ -101,3 +127,30 @@ jobs:
           name: Venture-jar
           path: target/Venture.jar
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $assets = @($env:INSTALLER_PATH, "target/Venture.jar")
+
+          $releaseExists = $false
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $releaseExists = $true
+          }
+
+          if ($releaseExists) {
+            Write-Host "Release $tag already exists; updating assets..."
+            gh release upload $tag @assets --clobber
+          } else {
+            Write-Host "Creating GitHub Release for tag $tag..."
+            $args = @("release", "create", $tag) + $assets + @("--title", "Venture $tag", "--generate-notes")
+            if ($tag -match "-") {
+              $args += "--prerelease"
+            }
+            & gh @args
+          }

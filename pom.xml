@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.TJCS</groupId>
     <artifactId>Venture</artifactId>
-    <version>3.0.0</version>
+    <version>3.1.0</version>
     <packaging>jar</packaging>
     <dependencies>
         <dependency>
@@ -94,7 +94,7 @@
                                 <fileDescription>TJCS Lottery Tool</fileDescription>
                                 <copyright>Copyright (c) 2027 </copyright>
                                 <companyName>dougnlizt</companyName>
-                                <productVersion>3.0.0.0</productVersion>
+                                <productVersion>3.1.0.0</productVersion>
                                 <txtProductVersion>${project.version}</txtProductVersion>
                                 <productName>${project.artifactId}</productName>
                                 <internalName>${project.artifactId}</internalName>
