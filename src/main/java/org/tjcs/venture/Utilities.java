@@ -7,7 +7,9 @@ package org.tjcs.venture;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.io.File;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -32,6 +34,7 @@ public class Utilities {
 //    public static Color DARK_GREEN_COLOR = new Color(0x0E, 0x3A, 0xE2);
     //public static Color DARK_GREEN_COLOR = new Color(0x00, 0x00, 0x00);
     public static Color BLACK_COLOR = new Color(0x00, 0x00, 0x00);
+    public static Color YELLOW_COLOR = Color.YELLOW;
     public static String EMPTY_LOTTERY_DRAW_NUMBER = "-----";
     public static List<String> charactersArray = new ArrayList<>();
     static {
@@ -50,13 +53,9 @@ public class Utilities {
     }
     
     public enum Tier {
-        CHILDREN_OF_EMPLOYEES_1(1, "Children of Employees and Founders"),
-        SIBLINGS_IN_DISTRICT_2(2, "Applicants that reside in Vallivue School District with siblings currently enrolled in TJCS"),
-        SIBLINGS_IN_NEARBY_COUNTIES_3(3, "Applicants that reside in Canyon and Owyhee County with siblings currently enrolled in TJCS"),
-        SIBLINGS_ALL_OTHER_4(4, "All other applicants with siblings currently enrolled in TJCS"),
-        DISTRICT_RESIDENTS_5(5, "Applicants that reside in Vallivue District."),
-        NEARBY_COUNTY_RESIDENTS_6(6, "Applicants that reside in Canyon or Owyhee County"),
-        ALL_OTHER_7(7, "All other applicants"),
+        CHILDREN_OF_EMPLOYEES(1, "Children of Employees and Founders"),
+        SIBLINGS_IN_TJCS(2, "Applicants with siblings currently enrolled in TJCS"),
+        ALL_OTHER(3, "All other applicants"),
         UNKNOWN(-1, "Tier is not known"),
         ;
         private final int number;
@@ -420,20 +419,61 @@ public class Utilities {
     
     public static List<String> getSpreadsheetColumnLetters() {
         return charactersArray;
-//        int asciA_StartsAt = 65;
-//        List<String> charactersArray = new ArrayList<>();
-//        for (int i = 0; i < 26; i ++) {
-//            String character = String.valueOf((char) (asciA_StartsAt + i));
-//            charactersArray.add(character);
-//        }
-//        for (int i = 0; i < 26; i ++) {
-//            String firstCharacter = String.valueOf((char) (asciA_StartsAt + i));
-//            for (int j = 0; j < 26; j ++) {
-//                String secondCharacter = String.valueOf((char) (asciA_StartsAt + j));
-//                charactersArray.add(firstCharacter + secondCharacter);
-//            }
-//        }
-//        return charactersArray;
     }
     
+    public static String getProspectiveStudentsAsString(List<ProspectiveStudent> prospectiveStudents) {
+        return getProspectiveStudentsAsString(prospectiveStudents, false);
+    }
+    
+    public static String getProspectiveStudentsAsString(List<ProspectiveStudent> prospectiveStudents, boolean includePreviousTier) {
+        StringBuilder sb = new StringBuilder("");
+        sb.append(Columns.LAST_NAME.getColumnName()).append(",")
+                .append(Columns.FIRST_NAME.getColumnName()).append(",")
+                .append(Columns.GRADE.getColumnName()).append(",");
+        if (includePreviousTier) {
+            sb.append(Columns.OLD_TIER.getColumnName()).append(",")
+                    .append(Columns.NEW_TIER.getColumnName()).append(",");
+        } else {
+            sb.append(Columns.TIER.getColumnName()).append(",");
+        }
+        sb.append(Columns.FAMILY_KEY.getColumnName()).append("\n");
+        for (ProspectiveStudent prospectiveStudent : prospectiveStudents) {
+            //Create a new comma delimited row for each prospective student with the data accordingly
+            sb.append(prospectiveStudent.getLastName()).append(",")
+                    .append(prospectiveStudent.getFirstName()).append(",")
+                    .append(prospectiveStudent.getGrade().number).append(",");
+            if (includePreviousTier) {
+                sb.append(prospectiveStudent.getOldTier().getNumber()).append(",");                
+            }
+            sb.append(prospectiveStudent.getTier().getNumber()).append(",");
+            sb.append(prospectiveStudent.getFamilyKey()).append("\n");
+        }
+        return sb.toString();
+    }
+    
+    public static boolean isDevelopment() {
+        Path currentPath = Paths.get(System.getProperty("user.dir"));
+        return currentPath.resolve("target").resolve("classes").toFile().exists();
+    }
+
+    public static void openHtmlDocument(Component parent, String fileName, String documentTitle) {
+        Path path = FileSystems.getDefault().getPath("").toAbsolutePath();
+        if (isDevelopment()) {
+            path = FileSystems.getDefault().getPath("src", "main", "java", fileName).toAbsolutePath();
+        } else if (path.resolve(fileName).toFile().exists()) {
+            path = path.resolve(fileName).toAbsolutePath();
+        } else if (path.getNameCount() > 3) {
+            //The tool, by default, is launched from the java bin directory, which is 3 dirs deep from the root.
+            path = path.getParent().getParent().getParent().resolve(fileName).toAbsolutePath();
+        } else {
+            path = path.resolve(fileName).toAbsolutePath();
+        }
+        try {
+            Desktop desktop = Desktop.getDesktop();
+            desktop.browse(path.toUri());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(parent, "Unable to open the " + documentTitle.toLowerCase() + ": " + e.getMessage(),
+                    "Cannot Open " + documentTitle, JOptionPane.WARNING_MESSAGE);
+        }
+    }
 }

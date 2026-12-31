@@ -1,0 +1,156 @@
+name: Build Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+      - upgrade-to-latest-jdk
+    tags:
+      - "[0-9]*.*.*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from pom.xml
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content -Path "pom.xml"
+          $version = $pom.project.version
+          if (-not $version) {
+            throw "Could not read <version> from pom.xml."
+          }
+          Write-Host "Detected project version: $version"
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Set up Azul Zulu JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "21"
+          cache: maven
+
+      - name: Build JAR with Maven
+        run: mvn -B clean package
+
+      - name: Download Windows x64 Azul Zulu JRE 21
+        shell: pwsh
+        run: |
+          $apiUrl = "https://api.azul.com/metadata/v1/zulu/packages?java_version=21&os=windows&arch=x64&archive_type=zip&java_package_type=jre&javafx_bundled=false&crac_supported=false&release_status=ga&latest=true"
+          $packages = Invoke-RestMethod -Uri $apiUrl
+          $pkg = $packages |
+            Sort-Object -Property `
+              @{Expression = { [int]$_.distro_version[0] }}, `
+              @{Expression = { [int]$_.distro_version[1] }}, `
+              @{Expression = { [int]$_.distro_version[2] }}, `
+              @{Expression = { [int]$_.distro_version[3] }} -Descending |
+            Select-Object -First 1
+
+          if (-not $pkg) {
+            throw "Could not find a matching Azul Zulu JRE 21 package for Windows x64."
+          }
+
+          Write-Host "Downloading $($pkg.name) from $($pkg.download_url)"
+          $zipPath = Join-Path $env:RUNNER_TEMP $pkg.name
+          $extractDir = Join-Path $env:RUNNER_TEMP "zulu-jre-21"
+
+          Invoke-WebRequest -Uri $pkg.download_url -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+
+          $jreRoot = Get-ChildItem -Path $extractDir -Directory | Select-Object -First 1
+          if (-not $jreRoot -or -not (Test-Path (Join-Path $jreRoot.FullName "bin\javaw.exe"))) {
+            throw "Extracted JRE directory did not contain bin\javaw.exe."
+          }
+
+          Write-Host "Using JRE path: $($jreRoot.FullName)"
+          "JRE_DIR=$($jreRoot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Locate or install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            $defaultPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $defaultPath) {
+              $iscc = $defaultPath
+            } else {
+              Write-Host "Inno Setup not found; installing via Chocolatey..."
+              choco install innosetup --yes --no-progress
+              if (Test-Path $defaultPath) {
+                $iscc = $defaultPath
+              } else {
+                $iscc = Get-Command iscc -ErrorAction Stop | Select-Object -ExpandProperty Source
+              }
+            }
+          }
+
+          Write-Host "Using ISCC: $iscc"
+          "ISCC_PATH=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Compile Inno Setup installer
+        shell: pwsh
+        run: |
+          $versionDir = Join-Path "binary" $env:APP_VERSION
+          $issFile = Get-ChildItem -Path $versionDir -Filter "*.iss" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $issFile) {
+            throw "Could not find an Inno Setup (.iss) script in $versionDir."
+          }
+
+          Write-Host "Compiling installer script: $($issFile.FullName)"
+          & $env:ISCC_PATH "/DMyJreSource=$env:JRE_DIR" $issFile.FullName
+
+          $installerPath = Join-Path $versionDir "TJCS_LotteryInstallx64.exe"
+          if (-not (Test-Path $installerPath)) {
+            throw "Expected installer $installerPath was not created."
+          }
+
+          "INSTALLER_PATH=$installerPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TJCS_LotteryInstallx64-windows
+          path: ${{ env.INSTALLER_PATH }}
+          if-no-files-found: error
+
+      - name: Upload Venture JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Venture-jar
+          path: target/Venture.jar
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $assets = @($env:INSTALLER_PATH, "target/Venture.jar")
+
+          $releaseExists = $false
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $releaseExists = $true
+          }
+
+          if ($releaseExists) {
+            Write-Host "Release $tag already exists; updating assets..."
+            gh release upload $tag @assets --clobber
+          } else {
+            Write-Host "Creating GitHub Release for tag $tag..."
+            $args = @("release", "create", $tag) + $assets + @("--title", "Venture $tag", "--generate-notes")
+            if ($tag -match "-") {
+              $args += "--prerelease"
+            }
+            & gh @args
+          }

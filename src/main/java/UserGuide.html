@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<!--
+Quick Start User Guide for TJCS Venture Lottery Tool
+-->
+<html>
+    <head>
+        <title>TJCS Venture Quick Start User Guide</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body {
+                font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+                color: #222;
+                line-height: 1.5;
+                margin: 24px auto;
+                max-width: 960px;
+                padding: 0 16px 40px 16px;
+            }
+            .header {
+                border-bottom: 3px solid #4CAF50;
+                padding-bottom: 12px;
+                margin-bottom: 24px;
+            }
+            .header h1 {
+                margin: 0 0 6px 0;
+                color: #2e7d32;
+            }
+            .meta {
+                font-size: 0.95em;
+                color: #555;
+            }
+            .meta a {
+                color: #0055cc;
+                text-decoration: underline;
+            }
+            h2 {
+                color: #2e7d32;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 4px;
+                margin-top: 28px;
+            }
+            h3 {
+                color: #333;
+                margin-top: 18px;
+                margin-bottom: 6px;
+            }
+            .toc {
+                background-color: #f7faf7;
+                border: 1px solid #d5e8d6;
+                border-left: 4px solid #4CAF50;
+                padding: 12px 18px;
+                margin-bottom: 24px;
+            }
+            .toc ul {
+                margin: 6px 0 0 0;
+                padding-left: 20px;
+            }
+            .toc a {
+                color: #2e7d32;
+                text-decoration: none;
+            }
+            .toc a:hover {
+                text-decoration: underline;
+            }
+            .note {
+                background-color: #f9f9f9;
+                border: 1px solid #ddd;
+                border-left: 4px solid #4CAF50;
+                padding: 10px 14px;
+                margin: 14px 0;
+            }
+            .warning {
+                background-color: #fff8e1;
+                border: 1px solid #ffe082;
+                border-left: 4px solid #f57c00;
+                padding: 10px 14px;
+                margin: 14px 0;
+            }
+            table.guideTable {
+                border-collapse: collapse;
+                width: 100%;
+                margin: 12px 0 18px 0;
+            }
+            table.guideTable td, table.guideTable th {
+                border: 1px solid #ddd;
+                padding: 8px 10px;
+                vertical-align: top;
+            }
+            table.guideTable tr:nth-child(even) {
+                background-color: #f2f2f2;
+            }
+            table.guideTable tr:hover {
+                background-color: #e8f5e9;
+            }
+            table.guideTable th {
+                padding-top: 10px;
+                padding-bottom: 10px;
+                text-align: left;
+                background-color: #4CAF50;
+                color: white;
+            }
+            code {
+                background-color: #f0f0f0;
+                padding: 1px 5px;
+                border-radius: 3px;
+                font-family: Consolas, Menlo, Monaco, monospace;
+                font-size: 0.92em;
+            }
+            .badge-green {
+                display: inline-block;
+                background-color: #C1E8B6;
+                color: #000;
+                padding: 1px 6px;
+                border: 1px solid #8bc34a;
+                border-radius: 3px;
+                font-size: 0.9em;
+            }
+            .badge-red {
+                display: inline-block;
+                color: #d32f2f;
+                font-weight: bold;
+                font-size: 1.1em;
+            }
+            ol.steps li {
+                margin-bottom: 8px;
+            }
+            .footer {
+                margin-top: 36px;
+                padding-top: 12px;
+                border-top: 1px solid #ddd;
+                font-size: 0.9em;
+                color: #666;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>TJCS Venture Lottery Tool &mdash; Quick Start User Guide</h1>
+            <div class="meta">
+                <strong>Version:</strong> 3.1.0 &nbsp;|&nbsp;
+                <strong>Release Date:</strong> 12/31/2026 &nbsp;|&nbsp;
+                <a href="ChangeHistory.html">Release Notes / Change History</a>
+            </div>
+        </div>
+
+        <div class="toc">
+            <strong>Contents</strong>
+            <ul>
+                <li><a href="#quick-start">1. Quick Start Workflow</a></li>
+                <li><a href="#spreadsheet-format">2. Expected Master Spreadsheet Format</a></li>
+                <li><a href="#ui-guide">3. User Interface &amp; Actions Reference</a></li>
+                <li><a href="#lottery-rules">4. How the Lottery &amp; Sibling Tier Upgrades Work</a></li>
+                <li><a href="#export-output">5. Exported Results Spreadsheet</a></li>
+            </ul>
+        </div>
+
+        <h2 id="quick-start">1. Quick Start Workflow</h2>
+        <ol class="steps">
+            <li><strong>Select the Master File:</strong> Click <strong>Browse</strong> next to <em>Master File</em> and choose the Excel (<code>.xlsx</code>) workbook containing the <code>Master List</code> worksheet.</li>
+            <li><strong>Verify Column Mapping (first time or if columns changed):</strong> Click the <strong>...</strong> button next to <em>Master File</em> to confirm which spreadsheet columns map to <em>Last Name</em>, <em>First Name</em>, <em>Tier</em>, <em>Grade</em>, and <em>Family Key</em>.</li>
+            <li><strong>Import Data:</strong> Click <strong>Import</strong>. Review any flagged issues if the red <span class="badge-red">!</span> icon appears.</li>
+            <li><strong>Configure Grades &amp; Available Seats:</strong> Check the grades you want to run and enter the number of <strong>Available Seats</strong> (whole numbers) for each grade.</li>
+            <li><strong>Run the Lottery:</strong> Click <strong>Start Lottery</strong>. Grades are processed from 12th grade down to Kindergarten, automatically promoting younger siblings when an older sibling is offered a seat.</li>
+            <li><strong>Export Results:</strong> Choose an <em>Output</em> folder (and optionally select extra columns via the Export <strong>...</strong> button), then click <strong>Export</strong> to generate the dated Excel results file.</li>
+        </ol>
+
+        <h2 id="spreadsheet-format">2. Expected Master Spreadsheet Format</h2>
+        <p>
+            Venture imports prospective student records from a Microsoft Excel Open XML workbook (<code>.xlsx</code>).
+            To ensure a clean import, the spreadsheet must meet the following requirements:
+        </p>
+
+        <ul>
+            <li><strong>File Type:</strong> Excel <code>.xlsx</code> format.</li>
+            <li><strong>Worksheet Name:</strong> The workbook <strong>must</strong> contain a tab named <code>Master List</code> (case-insensitive). Other tabs are ignored.</li>
+            <li><strong>Header Row:</strong> The header row is identified by the exact text <code>Last_Name</code> in the configured <em>Last Name</em> column. Any additional column headers in columns <code>A</code>&ndash;<code>AD</code> (first 30 columns) are automatically detected and made available as optional extra columns in Export Settings.</li>
+            <li><strong>Ignored Rows:</strong> Rows with a blank or non-text Last Name, the header row (<code>Last_Name</code>), and footer/note rows where Last Name starts with <code>the above names have been</code> are automatically skipped.</li>
+        </ul>
+
+        <h3>Required Columns &amp; Default Mapping</h3>
+        <p>
+            Column letters can be adjusted at any time using the <strong>...</strong> (Import Settings) button.
+            The default column assignments and expected cell formats are:
+        </p>
+
+        <table class="guideTable">
+            <tr>
+                <th>Field</th>
+                <th>Default Column</th>
+                <th>Expected Data Type</th>
+                <th>Valid Values &amp; Notes</th>
+            </tr>
+            <tr>
+                <td><strong>Last Name</strong></td>
+                <td><code>C</code></td>
+                <td>Text (String)</td>
+                <td>Student's last name. Rows with blank or non-text values are skipped.</td>
+            </tr>
+            <tr>
+                <td><strong>First Name</strong></td>
+                <td><code>D</code></td>
+                <td>Text (String)</td>
+                <td>Student's first name.</td>
+            </tr>
+            <tr>
+                <td><strong>Tier</strong></td>
+                <td><code>E</code></td>
+                <td>Numeric (Whole Number)</td>
+                <td>
+                    Must be a numeric cell:<br>
+                    <code>1</code> &mdash; Children of Employees and Founders<br>
+                    <code>2</code> &mdash; Applicants with siblings currently enrolled in TJCS<br>
+                    <code>3</code> &mdash; All other applicants
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Grade</strong></td>
+                <td><code>W</code></td>
+                <td>Numeric (Whole Number)</td>
+                <td>
+                    Must be a numeric cell:<br>
+                    <code>0</code> &mdash; Kindergarten (Kinder)<br>
+                    <code>1</code>&ndash;<code>12</code> &mdash; 1st through 12th grade
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Family Key</strong></td>
+                <td><code>C</code> (configurable)</td>
+                <td>Text (String)</td>
+                <td>
+                    Optional (may be blank). Used to link siblings on the waitlist across grades.
+                    Students with the same Family Key (case-insensitive) are recognized as siblings.
+                </td>
+            </tr>
+        </table>
+
+        <div class="warning">
+            <strong>Import Validation &amp; Issues:</strong>
+            <ul>
+                <li><strong>Missing or Non-Numeric Tier / Grade:</strong> If a student row has a blank or text value in the Tier or Grade column, that row is excluded and flagged with reason <code>Tier</code>, <code>Grade</code>, or <code>Tier/Grade</code>.</li>
+                <li><strong>Duplicate Students:</strong> If two or more rows have the same <em>Last Name</em>, <em>First Name</em> (case-insensitive), and <em>Grade</em>, all matching duplicate rows are excluded and flagged as <code>Duplicate</code>.</li>
+                <li>When issues are found, the <strong>Spreadsheet Import Issues</strong> dialog opens automatically with the exact spreadsheet row number so you can fix the Master List and re-import.</li>
+            </ul>
+        </div>
+
+        <h2 id="ui-guide">3. User Interface &amp; Actions Reference</h2>
+
+        <h3>Menu Bar</h3>
+        <table class="guideTable">
+            <tr>
+                <th>Menu Item</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>File &rarr; Exit</strong></td>
+                <td>Closes the application. Prompts with a confirmation warning if lottery results have not been exported or if not all grades have completed the lottery.</td>
+            </tr>
+            <tr>
+                <td><strong>Help &rarr; User Guide</strong></td>
+                <td>Opens this Quick Start User Guide in your default web browser.</td>
+            </tr>
+            <tr>
+                <td><strong>Help &rarr; About</strong></td>
+                <td>Displays application name, version (click the blue version number to open the <a href="ChangeHistory.html">Release Notes</a>), last updated date, TJCS contact, developer, and project website link.</td>
+            </tr>
+        </table>
+
+        <h3>Master File (Import) &amp; Output (Export) Controls</h3>
+        <table class="guideTable">
+            <tr>
+                <th>Component / Action</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>Master File / Browse</strong></td>
+                <td>Displays the path to the Master List <code>.xlsx</code> file. Click <strong>Browse</strong> to select a file. Your selection is saved automatically for future sessions.</td>
+            </tr>
+            <tr>
+                <td><strong>Import Settings (<code>...</code>)</strong></td>
+                <td>Opens the <em>Spreadsheet Import Settings</em> dialog to map each required field to its column letter in the Master List.</td>
+            </tr>
+            <tr>
+                <td><strong>Import</strong></td>
+                <td>
+                    Loads prospective students from the <code>Master List</code> sheet.
+                    If a lottery is already in progress, a prompt lets you choose whether to <strong>Keep the Current Lottery and Tier Change Results</strong> for grades already completed while reloading remaining grades.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Import Issues (<span class="badge-red">!</span>)</strong></td>
+                <td>Appears next to the <em>Import</em> button when any rows could not be imported. Click it to reopen the <em>Spreadsheet Import Issues</em> window.</td>
+            </tr>
+            <tr>
+                <td><strong>Output / Browse</strong></td>
+                <td>Displays the destination directory for exported lottery spreadsheets (defaults to your home directory). Click <strong>Browse</strong> to change it.</td>
+            </tr>
+            <tr>
+                <td><strong>Export Settings (<code>...</code>)</strong></td>
+                <td>Enabled after importing a Master File. Opens <em>Spreadsheet Export Settings</em> to select extra columns from the Master List header to include (as hidden reference columns) in each grade's exported tab.</td>
+            </tr>
+            <tr>
+                <td><strong>Export</strong></td>
+                <td>Enabled after running the lottery. Writes the results to <code>YYYY_MM_DD Lottery Results.xlsx</code> in the Output directory and offers to open the file immediately.</td>
+            </tr>
+        </table>
+
+        <h3>Grade Selection, Available Seats &amp; Lottery Controls</h3>
+        <table class="guideTable">
+            <tr>
+                <th>Component / Action</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>Select All / Clear All</strong></td>
+                <td>Quickly checks or unchecks all grade checkboxes (12th through Kinder).</td>
+            </tr>
+            <tr>
+                <td><strong>Grade Checkboxes (12th&ndash;Kinder)</strong></td>
+                <td>
+                    Controls both which grades are shown in the table below and which grades are included when <strong>Start Lottery</strong> is clicked.
+                    Once a grade has completed the lottery, its checkbox background turns <span class="badge-green">light green</span> and its grade label becomes <em>italicized</em>.
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Available Seats</strong></td>
+                <td>Enter the number of open seats (whole number, <code>0</code> or greater) for each grade. Values are saved automatically.</td>
+            </tr>
+            <tr>
+                <td><strong>Start Lottery</strong></td>
+                <td>
+                    Runs the randomized lottery for all checked grades in order from 12th grade down to Kinder.
+                    Displays live completion percentage on the button while running.
+                    If a checked grade has already been run, you will be prompted to confirm before re-running it.
+                </td>
+            </tr>
+        </table>
+
+        <h3>Prospective Students Table &amp; Search</h3>
+        <table class="guideTable">
+            <tr>
+                <th>Component / Action</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>Number of Prospective Students</strong></td>
+                <td>Shows the count of students currently visible in the table (updated live as you toggle grades or type in the search box).</td>
+            </tr>
+            <tr>
+                <td><strong>Student Tier Changes List</strong></td>
+                <td>A blue link that appears whenever one or more siblings have had their tier upgraded. Click to view the full list and optionally copy it to the clipboard (CSV format).</td>
+            </tr>
+            <tr>
+                <td><strong>Search Prospective Students</strong></td>
+                <td>Filters the table as you type, matching against <em>Last Name</em>, <em>First Name</em>, or <em>Family Key</em> (case-insensitive; supports regular expressions) with yellow match highlighting.</td>
+            </tr>
+            <tr>
+                <td><strong>Students Table</strong></td>
+                <td>
+                    Displays <strong>Lottery Draw</strong> (<code>-----</code> before running), <strong>Last Name</strong>, <strong>First Name</strong>, <strong>Tier</strong>, <strong>Grade</strong>, <strong>Family Key</strong>, and <strong>Wait List Siblings</strong> (number of siblings also on the waitlist).
+                    Click any column header to sort. Rows shaded <span class="badge-green">green</span> indicate students offered an available seat.
+                </td>
+            </tr>
+        </table>
+
+        <h2 id="lottery-rules">4. How the Lottery &amp; Sibling Tier Upgrades Work</h2>
+        <div class="note">
+            <ul>
+                <li><strong>Top-Down Grade Order:</strong> Selected grades are always processed from oldest to youngest (<strong>12th &rarr; Kinder</strong>).</li>
+                <li><strong>Tier Priority &amp; Randomization:</strong> Within each grade, Tier 1 is shuffled and drawn first, followed by Tier 2, then Tier 3. Each student receives a sequential <strong>Lottery Draw</strong> number starting at <code>1</code>.</li>
+                <li><strong>Seat Assignment:</strong> The first <em>N</em> students (where <em>N</em> is the grade's <em>Available Seats</em>) are marked as offered a seat (highlighted green in the table). Remaining students are placed on the waitlist in draw order.</li>
+                <li><strong>Automatic Sibling Promotion:</strong> Whenever a student is offered an available seat, Venture checks all younger-grade siblings sharing the same <em>Family Key</em>. Any younger sibling currently in <strong>Tier 3</strong> is automatically upgraded to <strong>Tier 2</strong> before their grade's lottery is run.</li>
+                <li><strong>Saved Settings:</strong> Your Master File path, Output directory, column mappings, selected grades, available seats, and export preferences are automatically stored in <code>&lt;User Home&gt;/TJCS_Venture/ventureSettings.txt</code>.</li>
+            </ul>
+        </div>
+
+        <h2 id="export-output">5. Exported Results Spreadsheet</h2>
+        <p>
+            Exporting creates <code>YYYY_MM_DD Lottery Results.xlsx</code> in the configured Output folder containing:
+        </p>
+        <ul>
+            <li><strong>Lottery Summary:</strong> Tool version, export date/time, available seats and prospective student counts per grade, overall totals, and count of sibling tier upgrades.</li>
+            <li><strong>Tier Changes:</strong> Lists every student whose tier was upgraded, including <em>Last Name</em>, <em>First Name</em>, <em>Grade</em>, <em>Old Tier</em>, <em>New Tier</em>, and whether they <em>Made Lottery</em>.</li>
+            <li><strong>Grade Sheets (12th&ndash;Kinder):</strong> One tab per grade containing <em>Last Name</em>, <em>First Name</em>, <em>Tier</em>, a blank spacer column, <em>Lottery Draw</em>, <em>Waitlist Number</em> (for students beyond the available seat count), any selected extra columns (hidden by default), and a <em>Notes</em> column.</li>
+        </ul>
+
+        <div class="footer">
+            TJCS Venture Lottery Tool &mdash; Version 3.1.0 (12/31/2026) &nbsp;|&nbsp;
+            <a href="ChangeHistory.html">View Release Notes / Change History</a>
+        </div>
+    </body>
+</html>

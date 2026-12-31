@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.tjcs.venture.Utilities.Columns;
@@ -204,7 +203,7 @@ public class ImportIssuesDialog extends javax.swing.JDialog {
         int firstNameColIndex = Utilities.Columns.getColumnSpreadsheetIndex(Utilities.Columns.FIRST_NAME);
         int tierColIndex = Utilities.Columns.getColumnSpreadsheetIndex(Utilities.Columns.TIER);
         int gradeColIndex = Utilities.Columns.getColumnSpreadsheetIndex(Utilities.Columns.GRADE);
-        int familyKeyColIndex = Utilities.Columns.getColumnSpreadsheetIndex(Utilities.Columns.LAST_NAME);
+        int familyKeyColIndex = Utilities.Columns.getColumnSpreadsheetIndex(Utilities.Columns.FAMILY_KEY);
         
         int rowCounter = 0;
         
